@@ -3,39 +3,24 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-
-  <!-- Имя для ярлыка -->
   <title>VocZen</title>
   <meta name="apple-mobile-web-app-title" content="VocZen">
-
   <meta name="theme-color" content="#111111" />
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-
   <link rel="manifest" href="manifest.webmanifest">
 
   <style>
     :root { color-scheme: light dark; }
     * { box-sizing: border-box; }
-
     body{
       margin:0;
       font-family:-apple-system, system-ui, Segoe UI, Roboto, Arial, sans-serif;
-      background:#0b0b0c;
-      color:#fff;
+      background:#0b0b0c; color:#fff;
       -webkit-text-size-adjust:100%;
     }
-
-    .page{
-      min-height:100svh;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      padding:16px;
-    }
-
+    .page{ min-height:100svh; display:flex; align-items:center; justify-content:center; padding:16px; }
     .wrap{ width:100%; max-width:560px; }
-
     .card{
       background:rgba(255,255,255,0.06);
       border:1px solid rgba(255,255,255,0.10);
@@ -43,81 +28,75 @@
       padding:16px;
       backdrop-filter: blur(10px);
     }
-
     .word{
-      font-size:30px;
-      font-weight:700;
+      font-size:30px; font-weight:700;
       margin:10px 0 6px;
-      word-break: break-word;
-      line-height:1.15;
+      word-break: break-word; line-height:1.15;
     }
-
     .hint{ opacity:0.7; font-size:13px; }
-
     .grid{ display:grid; gap:10px; margin-top:12px; }
-
     .btn{
-      appearance:none;
-      width:100%;
+      appearance:none; width:100%;
       padding:12px 14px;
       border-radius:14px;
       border:1px solid rgba(255,255,255,0.14);
       background:rgba(255,255,255,0.08);
-      color:#fff;
-      font-size:16px;
-      text-align:left;
-      cursor:pointer;
-      user-select:none;
-      word-break: break-word;
+      color:#fff; font-size:16px;
+      text-align:left; cursor:pointer;
+      user-select:none; word-break: break-word;
       touch-action: manipulation;
     }
     .btn:active{ transform:scale(0.99); }
     .btn:disabled{ opacity:0.6; cursor:not-allowed; }
 
     .row{
-      display:flex;
-      gap:10px;
-      flex-wrap:wrap;
-      margin-top:12px;
-      align-items:center;
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin-top:12px; align-items:center;
     }
-
     .smallbtn{
       appearance:none;
       padding:10px 12px;
       border-radius:12px;
       border:1px solid rgba(255,255,255,0.14);
       background:rgba(255,255,255,0.08);
-      color:#fff;
-      font-size:14px;
+      color:#fff; font-size:14px;
       cursor:pointer;
       white-space:nowrap;
       touch-action: manipulation;
     }
     .smallbtn:active{ transform:scale(0.99); }
 
-    .seg{
-      display:flex;
+    /* Compact mode toggle */
+    .modeToggle{
+      width:44px; height:38px;
       border-radius:12px;
-      overflow:hidden;
       border:1px solid rgba(255,255,255,0.14);
       background:rgba(255,255,255,0.06);
-    }
-    .seg button{
-      appearance:none;
-      border:none;
-      padding:10px 12px;
-      background:transparent;
-      color:#fff;
-      font-size:14px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:0;
       cursor:pointer;
-      opacity:0.85;
       touch-action: manipulation;
+      position:relative;
     }
-    .seg button.active{
-      background:rgba(255,255,255,0.10);
-      opacity:1;
+    .modeDots{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:center;
     }
+    .dot{
+      width:8px; height:8px;
+      border-radius:999px;
+      background:rgba(255,255,255,0.25);
+      border:1px solid rgba(255,255,255,0.10);
+    }
+    .dot.on{
+      background:rgba(255,255,255,0.85);
+      border-color:rgba(255,255,255,0.25);
+    }
+    .modeToggle:active{ transform:scale(0.99); }
 
     .danger{ border-color: rgba(255,0,0,0.35); }
 
@@ -145,7 +124,6 @@
       background:rgba(0,0,0,0.25);
       overflow:hidden;
     }
-
     textarea{
       width:100%;
       min-height:140px;
@@ -160,9 +138,7 @@
       -webkit-overflow-scrolling: touch;
       display:block;
     }
-
     textarea[readonly]{ opacity:0.85; }
-
     .muted{ opacity:0.65; font-size:12px; margin-top:8px; }
   </style>
 </head>
@@ -179,14 +155,16 @@
 
       <div class="msg" id="msgBox"></div>
 
-      <!-- B: Переключатель режимов рядом с кнопками -->
       <div class="row">
-        <div class="seg" aria-label="mode switch">
-          <button id="tabWords" class="active" type="button">Слова</button>
-          <button id="tabSent" type="button">Предложения</button>
-        </div>
+        <!-- One compact toggle instead of two buttons -->
+        <button class="modeToggle" id="modeToggleBtn" type="button" aria-label="Переключить: слова / предложения">
+          <span class="modeDots" aria-hidden="true">
+            <span class="dot" id="dotLeft"></span>
+            <span class="dot" id="dotRight"></span>
+          </span>
+        </button>
 
-        <button class="smallbtn" id="dirBtn" type="button">EN↔RU</button>
+        <button class="smallbtn" id="dirBtn" type="button">EN→RU</button>
         <button class="smallbtn" id="newBtn" type="button">Новые</button>
         <button class="smallbtn" id="skipBtn" type="button">Пропустить</button>
         <button class="smallbtn" id="repeatBtn" type="button">Повторить</button>
@@ -226,7 +204,6 @@
 
 <script>
 (() => {
-  // --- Keys (новые) ---
   const LS_APP_MODE = 'vz_mode_v1';     // 'words' | 'sent'
   const LS_DIR      = 'vz_dir_v1';      // 'EN_RU' | 'RU_EN'
   const LS_MIGRATED = 'vz_migrated_v1'; // '1'
@@ -236,23 +213,20 @@
     sent:  { active:'vz_sent_active_v1',  vault:'vz_sent_vault_v1',  learned:'vz_sent_learned_v1'  }
   };
 
-  // --- Old keys migration (твои прошлые версии слов / предложений) ---
-  // слова (старые)
   const OLD_WORDS = { active:'vt_active_v7', vault:'vt_vault_v7', learned:'vt_learned_v7', mode:'vt_mode_v7' };
-  // предложения (если когда-то было отдельное)
   const OLD_SENT  = { active:'st_active_v1', vault:'st_vault_v1', learned:'st_learned_v1', mode:'st_mode_v1' };
 
   const BATCH_SIZE = 10;
   const AUTO_NEXT_MS = 350;
 
-  // --- Elements ---
   const elQuestion = document.getElementById('questionText');
   const elHint     = document.getElementById('hintText');
   const elAnswers  = document.getElementById('answers');
   const elMsg      = document.getElementById('msgBox');
 
-  const btnTabWords = document.getElementById('tabWords');
-  const btnTabSent  = document.getElementById('tabSent');
+  const btnModeToggle = document.getElementById('modeToggleBtn');
+  const dotLeft  = document.getElementById('dotLeft');
+  const dotRight = document.getElementById('dotRight');
 
   const btnDir    = document.getElementById('dirBtn');
   const btnNew    = document.getElementById('newBtn');
@@ -270,25 +244,15 @@
   const taLearned      = document.getElementById('learnedTextarea');
   const btnClearLearned= document.getElementById('clearLearnedBtn');
 
-  // --- Helpers: storage ---
   const loadJSON = (k, fallback) => {
-    try {
-      const raw = localStorage.getItem(k);
-      if (!raw) return fallback;
-      const v = JSON.parse(raw);
-      return v;
-    } catch { return fallback; }
+    try { const raw = localStorage.getItem(k); if (!raw) return fallback; return JSON.parse(raw); }
+    catch { return fallback; }
   };
   const saveJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
   const loadStr  = (k, fb) => (localStorage.getItem(k) ?? fb);
   const saveStr  = (k, v) => localStorage.setItem(k, v);
 
-  // --- Normalize/dedupe ---
-  const norm = (s) => (String(s ?? '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .toLowerCase()
-  );
+  const norm = (s) => (String(s ?? '').replace(/\s+/g,' ').trim().toLowerCase());
 
   function dedupePairs(pairs) {
     const seen = new Set();
@@ -296,7 +260,7 @@
     let removed = 0;
     for (const p of pairs) {
       if (!p || typeof p.a !== 'string' || typeof p.b !== 'string') continue;
-      const a = p.a.trim(); const b = p.b.trim();
+      const a = p.a.trim(), b = p.b.trim();
       if (!a || !b) continue;
       const key = norm(a) + '||' + norm(b);
       if (seen.has(key)) { removed++; continue; }
@@ -306,22 +270,18 @@
     return { out, removed };
   }
 
-  // --- Parsing: safe for any symbols like [ ] etc ---
   function splitLine(line) {
-    // Prefer separators with spaces to avoid cutting hyphens inside text.
     const s = line.trim();
     const seps = [' - ', ' — ', ' – '];
     for (const sep of seps) {
       const i = s.indexOf(sep);
-      if (i > -1) return [s.slice(0, i).trim(), s.slice(i + sep.length).trim()];
+      if (i > -1) return [s.slice(0,i).trim(), s.slice(i+sep.length).trim()];
     }
-    // fallback: first dash-like
-    const dashCandidates = ['—', '–', '-'];
-    for (const ch of dashCandidates) {
+    for (const ch of ['—','–','-']) {
       const i = s.indexOf(ch);
-      if (i > -1) return [s.slice(0, i).trim(), s.slice(i + 1).trim()];
+      if (i > -1) return [s.slice(0,i).trim(), s.slice(i+1).trim()];
     }
-    return [s, ''];
+    return [s,''];
   }
 
   function parseTextarea(text) {
@@ -329,7 +289,7 @@
     const pairs = [];
     const bad = [];
     for (const ln of lines) {
-      const [a, b] = splitLine(ln);
+      const [a,b] = splitLine(ln);
       if (!a || !b) { bad.push(ln); continue; }
       pairs.push({ a, b });
     }
@@ -338,8 +298,8 @@
 
   function shuffle(arr) {
     for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
+      const j = Math.floor(Math.random()*(i+1));
+      [arr[i],arr[j]]=[arr[j],arr[i]];
     }
     return arr;
   }
@@ -357,53 +317,40 @@
     return out;
   }
 
-  // --- App state ---
-  let appMode = loadStr(LS_APP_MODE, 'words');   // 'words' | 'sent'
-  let dirMode = loadStr(LS_DIR, 'EN_RU');        // 'EN_RU' | 'RU_EN'
+  let appMode = loadStr(LS_APP_MODE, 'words'); // words | sent
+  let dirMode = loadStr(LS_DIR, 'EN_RU');      // EN_RU | RU_EN
 
-  // per-mode dynamic data
   const S = {
     words: { active: [], vault: [], learned: [] },
     sent:  { active: [], vault: [], learned: [] }
   };
 
-  // training runtime
   let deck = [];
   let pos = 0;
   let current = null;
   let lock = false;
 
-  // --- Migration (one-time) ---
   function migrateOnce() {
-    if (loadStr(LS_MIGRATED, '0') === '1') return;
+    if (loadStr(LS_MIGRATED,'0') === '1') return;
 
-    // migrate direction from old words mode if present
     const oldDir = localStorage.getItem(OLD_WORDS.mode);
     if (oldDir === 'EN_RU' || oldDir === 'RU_EN') saveStr(LS_DIR, oldDir);
 
-    // migrate words
     const wActive = loadJSON(OLD_WORDS.active, null);
     const wVault  = loadJSON(OLD_WORDS.vault, null);
     const wLearn  = loadJSON(OLD_WORDS.learned, null);
 
     const anyOldWords = Array.isArray(wActive) || Array.isArray(wVault) || Array.isArray(wLearn);
-
     if (anyOldWords) {
       const convert = (arr) => (Array.isArray(arr) ? arr
         .filter(x => x && typeof x.en === 'string' && typeof x.ru === 'string')
         .map(x => ({ a: x.en.trim(), b: x.ru.trim() }))
         .filter(x => x.a && x.b) : []);
-
-      const mergedActive = convert(wActive);
-      const mergedVault  = convert(wVault);
-      const mergedLearn  = convert(wLearn);
-
-      if (!localStorage.getItem(K.words.active)) saveJSON(K.words.active, mergedActive);
-      if (!localStorage.getItem(K.words.vault))  saveJSON(K.words.vault,  mergedVault);
-      if (!localStorage.getItem(K.words.learned))saveJSON(K.words.learned,mergedLearn);
+      if (!localStorage.getItem(K.words.active))  saveJSON(K.words.active,  convert(wActive));
+      if (!localStorage.getItem(K.words.vault))   saveJSON(K.words.vault,   convert(wVault));
+      if (!localStorage.getItem(K.words.learned)) saveJSON(K.words.learned, convert(wLearn));
     }
 
-    // optional migrate sentences if any existed with st_* format {en,ru} (best effort)
     const sActive = loadJSON(OLD_SENT.active, null);
     const sVault  = loadJSON(OLD_SENT.vault, null);
     const sLearn  = loadJSON(OLD_SENT.learned, null);
@@ -413,24 +360,22 @@
         .filter(x => x && typeof x.en === 'string' && typeof x.ru === 'string')
         .map(x => ({ a: x.en.trim(), b: x.ru.trim() }))
         .filter(x => x.a && x.b) : []);
-      if (!localStorage.getItem(K.sent.active)) saveJSON(K.sent.active, convert(sActive));
-      if (!localStorage.getItem(K.sent.vault))  saveJSON(K.sent.vault,  convert(sVault));
-      if (!localStorage.getItem(K.sent.learned))saveJSON(K.sent.learned,convert(sLearn));
+      if (!localStorage.getItem(K.sent.active))  saveJSON(K.sent.active,  convert(sActive));
+      if (!localStorage.getItem(K.sent.vault))   saveJSON(K.sent.vault,   convert(sVault));
+      if (!localStorage.getItem(K.sent.learned)) saveJSON(K.sent.learned, convert(sLearn));
     }
 
-    saveStr(LS_MIGRATED, '1');
+    saveStr(LS_MIGRATED,'1');
   }
-
-  migrateOnce();
 
   function loadModeData(modeKey) {
     const keys = K[modeKey];
-    const active = loadJSON(keys.active, []);
-    const vault  = loadJSON(keys.vault,  []);
-    const learned= loadJSON(keys.learned,[]);
-    S[modeKey].active  = Array.isArray(active) ? active : [];
-    S[modeKey].vault   = Array.isArray(vault)  ? vault  : [];
-    S[modeKey].learned = Array.isArray(learned)? learned: [];
+    S[modeKey].active  = loadJSON(keys.active,  []);
+    S[modeKey].vault   = loadJSON(keys.vault,   []);
+    S[modeKey].learned = loadJSON(keys.learned, []);
+    if (!Array.isArray(S[modeKey].active))  S[modeKey].active = [];
+    if (!Array.isArray(S[modeKey].vault))   S[modeKey].vault = [];
+    if (!Array.isArray(S[modeKey].learned)) S[modeKey].learned = [];
   }
 
   function saveModeData(modeKey) {
@@ -440,59 +385,44 @@
     saveJSON(keys.learned, S[modeKey].learned);
   }
 
-  loadModeData('words');
-  loadModeData('sent');
+  function modeLabel(){ return appMode === 'words' ? 'Слова' : 'Предложения'; }
+  function reserveHelpText(){
+    return appMode === 'words'
+      ? 'Формат: english - русский, по одному на строку. Минимум 4 строки.'
+      : 'Формат: English sentence - Русский смысл, по одному на строку. Минимум 4 строки.';
+  }
+  function newBtnText(){ return appMode === 'words' ? 'Новые слова' : 'Новые предложения'; }
 
-  // --- UI text per mode ---
-  function modeLabel() {
-    return appMode === 'words' ? 'Слова' : 'Предложения';
-  }
-  function reserveHelpText() {
-    if (appMode === 'words') return 'Формат: english - русский, по одному на строку. Минимум 4 строки.';
-    return 'Формат: English sentence - Русский смысл, по одному на строку. Минимум 4 строки.';
-  }
-  function newBtnText() {
-    return appMode === 'words' ? 'Новые слова' : 'Новые предложения';
-  }
-
-  // --- Render / Sync ---
-  function setMsg(text, kind='') {
+  function setMsg(text, kind=''){
     elMsg.textContent = text || '';
     elMsg.classList.remove('ok','bad');
     if (kind) elMsg.classList.add(kind);
   }
 
-  function syncTextareas() {
+  function syncTextareas(){
     const st = S[appMode];
-
-    // show vault/learned in current mode
     taVault.value = st.vault.map(x => `${x.a} - ${x.b}`).join('\n');
     taLearned.value = st.learned.map(x => `${x.a} - ${x.b}`).join('\n');
-
     elVaultCount.textContent = `(${st.vault.length})`;
     elLearnedCount.textContent = `(${st.learned.length})`;
-
     elVaultTitle.textContent = 'Резерв';
     elLearnedTitle.textContent = 'Выучено';
     elVaultHelp.textContent = reserveHelpText();
-
-    // tabs
-    btnTabWords.classList.toggle('active', appMode === 'words');
-    btnTabSent.classList.toggle('active', appMode === 'sent');
-
-    // buttons text
     btnNew.textContent = newBtnText();
-    btnDir.textContent = dirMode === 'EN_RU' ? 'EN→RU' : 'RU→EN';
+    btnDir.textContent = (dirMode === 'EN_RU') ? 'EN→RU' : 'RU→EN';
+
+    // dots: left = words, right = sent
+    dotLeft.classList.toggle('on', appMode === 'words');
+    dotRight.classList.toggle('on', appMode === 'sent');
   }
 
-  function buildQuestion() {
+  function buildQuestion(){
     const st = S[appMode];
     if (!current) return null;
 
     const question = (dirMode === 'EN_RU') ? current.a : current.b;
     const correct  = (dirMode === 'EN_RU') ? current.b : current.a;
 
-    // pool of wrong answers from active set (same side as correct)
     const pool = st.active
       .filter(x => x !== current)
       .map(x => (dirMode === 'EN_RU') ? x.b : x.a);
@@ -503,19 +433,19 @@
     return { question, correct, options };
   }
 
-  function renderTraining(forceMsgClear = false) {
+  function renderTraining(forceClear=false){
     syncTextareas();
     const st = S[appMode];
 
-    if (!st.active || st.active.length < 4) {
+    if (!st.active || st.active.length < 4){
       elQuestion.textContent = '—';
       elHint.textContent = `Недостаточно элементов для тренировки (${modeLabel()}).`;
       elAnswers.innerHTML = '';
-      if (forceMsgClear) setMsg('');
+      if (forceClear) setMsg('');
       return;
     }
 
-    if (!current) {
+    if (!current){
       startRound();
       return;
     }
@@ -531,7 +461,7 @@
     elAnswers.innerHTML = '';
     lock = false;
 
-    q.options.forEach(opt => {
+    q.options.forEach(opt=>{
       const b = document.createElement('button');
       b.className = 'btn';
       b.type = 'button';
@@ -540,30 +470,28 @@
       elAnswers.appendChild(b);
     });
 
-    if (forceMsgClear) setMsg('');
+    if (forceClear) setMsg('');
   }
 
-  function disableAnswers(disabled) {
-    [...elAnswers.querySelectorAll('button')].forEach(b => b.disabled = !!disabled);
+  function disableAnswers(disabled){
+    [...elAnswers.querySelectorAll('button')].forEach(b=>b.disabled=!!disabled);
   }
 
-  function onAnswer(chosen, correct) {
+  function onAnswer(chosen, correct){
     if (lock) return;
-
-    if (norm(chosen) === norm(correct)) {
+    if (norm(chosen) === norm(correct)){
       lock = true;
-      setMsg('Молодец ✅', 'ok');
+      setMsg('Молодец ✅','ok');
       disableAnswers(true);
-      setTimeout(() => goNext(), AUTO_NEXT_MS);
+      setTimeout(goNext, AUTO_NEXT_MS);
     } else {
-      setMsg(`Неправильно ❌ Правильный: ${correct}`, 'bad');
-      // повторять до правильного — остаёмся на этом вопросе
+      setMsg(`Неправильно ❌ Правильный: ${correct}`,'bad');
     }
   }
 
-  function startRound() {
+  function startRound(){
     const st = S[appMode];
-    if (!st.active || st.active.length < 4) {
+    if (!st.active || st.active.length < 4){
       current = null;
       renderTraining(true);
       return;
@@ -574,14 +502,13 @@
     renderTraining(true);
   }
 
-  function goNext() {
+  function goNext(){
     const st = S[appMode];
     disableAnswers(false);
     lock = false;
 
     pos += 1;
-    if (pos >= deck.length) {
-      // new round
+    if (pos >= deck.length){
       deck = shuffle([...Array(st.active.length).keys()]);
       pos = 0;
     }
@@ -589,44 +516,37 @@
     renderTraining(true);
   }
 
-  // --- Actions ---
-  function saveVaultFromTextarea() {
+  function saveVaultFromTextarea(){
     const { pairs, badCount } = parseTextarea(taVault.value);
     const { out, removed } = dedupePairs(pairs);
-
     S[appMode].vault = out;
     saveModeData(appMode);
     syncTextareas();
 
     let msg = 'Сохранено ✅';
     const parts = [];
-    if (removed > 0) parts.push(`дублей удалено: ${removed}`);
-    if (badCount > 0) parts.push(`строк пропущено: ${badCount}`);
+    if (removed>0) parts.push(`дублей удалено: ${removed}`);
+    if (badCount>0) parts.push(`строк пропущено: ${badCount}`);
     if (parts.length) msg += ` (${parts.join(', ')})`;
-    setMsg(msg, 'ok');
+    setMsg(msg,'ok');
   }
 
-  function moveActiveToLearned() {
+  function moveActiveToLearned(){
     const st = S[appMode];
-    // переносим всё активное в выучено (без дублей)
     const merged = [...st.learned, ...st.active];
-    const { out, removed } = dedupePairs(merged);
+    const { out } = dedupePairs(merged);
     st.learned = out;
-    // active будет перезаписан новой партией
     saveModeData(appMode);
-    return removed;
   }
 
-  function takeNewBatchFromVault() {
+  function takeNewBatchFromVault(){
     const st = S[appMode];
 
     if (st.active.length) moveActiveToLearned();
 
-    // IMPORTANT: из резерва берём вперемешку, а не по алфавиту
     const shuffledVault = shuffle(st.vault.slice());
     const take = shuffledVault.slice(0, BATCH_SIZE);
 
-    // vault остаток: убираем взятые элементы по ключу
     const takeSet = new Set(take.map(x => norm(x.a)+'||'+norm(x.b)));
     const rest = st.vault.filter(x => !takeSet.has(norm(x.a)+'||'+norm(x.b)));
 
@@ -635,21 +555,20 @@
 
     saveModeData(appMode);
 
-    if (st.active.length < 4) {
+    if (st.active.length < 4){
       current = null;
-      setMsg(`Недостаточно элементов. Добавь минимум 4 строки в резерв (${modeLabel()}).`, 'bad');
+      setMsg(`Недостаточно элементов. Добавь минимум 4 строки в резерв (${modeLabel()}).`,'bad');
       renderTraining(false);
       return;
     }
 
-    setMsg(`${modeLabel()}: загружено ${st.active.length} ✅`, 'ok');
+    setMsg(`${modeLabel()}: загружено ${st.active.length} ✅`,'ok');
     startRound();
   }
 
-  function takeRepeatFromLearned() {
+  function takeRepeatFromLearned(){
     const st = S[appMode];
 
-    // берём из выучено вперемешку
     const shuffled = shuffle(st.learned.slice());
     const take = shuffled.slice(0, BATCH_SIZE);
 
@@ -661,35 +580,27 @@
 
     saveModeData(appMode);
 
-    if (st.active.length < 4) {
+    if (st.active.length < 4){
       current = null;
-      setMsg(`Недостаточно выученного для повтора (${modeLabel()}).`, 'bad');
+      setMsg(`Недостаточно выученного для повтора (${modeLabel()}).`,'bad');
       renderTraining(false);
       return;
     }
 
-    setMsg(`Повтор: загружено ${st.active.length} ✅`, 'ok');
+    setMsg(`Повтор: загружено ${st.active.length} ✅`,'ok');
     startRound();
   }
 
-  function clearLearned() {
+  function clearLearned(){
     S[appMode].learned = [];
     saveModeData(appMode);
     syncTextareas();
-    setMsg('Выучено очищено ✅', 'ok');
+    setMsg('Выучено очищено ✅','ok');
   }
 
-  // --- Events ---
-  btnTabWords.addEventListener('click', () => {
-    appMode = 'words';
-    saveStr(LS_APP_MODE, appMode);
-    current = null;
-    setMsg('');
-    renderTraining(true);
-  });
-
-  btnTabSent.addEventListener('click', () => {
-    appMode = 'sent';
+  // Events
+  btnModeToggle.addEventListener('click', () => {
+    appMode = (appMode === 'words') ? 'sent' : 'words';
     saveStr(LS_APP_MODE, appMode);
     current = null;
     setMsg('');
@@ -706,14 +617,19 @@
   btnSaveVault.addEventListener('click', saveVaultFromTextarea);
   btnNew.addEventListener('click', takeNewBatchFromVault);
   btnRepeat.addEventListener('click', takeRepeatFromLearned);
+
   btnSkip.addEventListener('click', () => {
-    setMsg('Пропущено ➜ далее', '');
+    setMsg('Пропущено ➜ далее','');
     setTimeout(goNext, 120);
   });
+
   btnClearLearned.addEventListener('click', clearLearned);
 
-  // --- Init ---
-  // If no active but have some learned/vault — that's ok. If active has <4, show hint.
+  // Init
+  migrateOnce();
+  loadModeData('words');
+  loadModeData('sent');
+
   syncTextareas();
   renderTraining(true);
 })();
