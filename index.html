@@ -156,7 +156,6 @@
       <div class="msg" id="msgBox"></div>
 
       <div class="row">
-        <!-- One compact toggle instead of two buttons -->
         <button class="modeToggle" id="modeToggleBtn" type="button" aria-label="Переключить: слова / предложения">
           <span class="modeDots" aria-hidden="true">
             <span class="dot" id="dotLeft"></span>
@@ -391,7 +390,6 @@
       ? 'Формат: english - русский, по одному на строку. Минимум 4 строки.'
       : 'Формат: English sentence - Русский смысл, по одному на строку. Минимум 4 строки.';
   }
-  function newBtnText(){ return appMode === 'words' ? 'Новые слова' : 'Новые предложения'; }
 
   function setMsg(text, kind=''){
     elMsg.textContent = text || '';
@@ -408,10 +406,10 @@
     elVaultTitle.textContent = 'Резерв';
     elLearnedTitle.textContent = 'Выучено';
     elVaultHelp.textContent = reserveHelpText();
-    btnNew.textContent = newBtnText();
+    // КНОПКА "НОВЫЕ" ВСЕГДА ОДИНАКОВАЯ
+    btnNew.textContent = 'Новые';
     btnDir.textContent = (dirMode === 'EN_RU') ? 'EN→RU' : 'RU→EN';
 
-    // dots: left = words, right = sent
     dotLeft.classList.toggle('on', appMode === 'words');
     dotRight.classList.toggle('on', appMode === 'sent');
   }
@@ -598,7 +596,6 @@
     setMsg('Выучено очищено ✅','ok');
   }
 
-  // Events
   btnModeToggle.addEventListener('click', () => {
     appMode = (appMode === 'words') ? 'sent' : 'words';
     saveStr(LS_APP_MODE, appMode);
@@ -625,7 +622,6 @@
 
   btnClearLearned.addEventListener('click', clearLearned);
 
-  // Init
   migrateOnce();
   loadModeData('words');
   loadModeData('sent');
